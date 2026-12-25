@@ -3,6 +3,8 @@
 
 # IFC Schema Viewer
 
+**Repositories about IFC:** [Dataregium](https://github.com/marwiss/Dataregium) · [Dataspatium](https://github.com/marwiss/Dataspatium) · [IFC-3Way-Merge](https://github.com/marwiss/IFC-3Way-Merge) · [IFC-DB](https://github.com/marwiss/IFC-DB) · [IFC-Examples](https://github.com/marwiss/IFC-Examples) · [IFC-Model-Ops](https://github.com/marwiss/IFC-Model-Ops) · **IFC-Schema-Viewer**
+
 IFC schemas as a graph you can navigate, in the browser. A static page without a build step:
 
 - **EXPRESS**: IFC2X3 TC1, IFC4 ADD2 TC1 and IFC4X3 ADD2, parsed from their `.exp` files in the browser.

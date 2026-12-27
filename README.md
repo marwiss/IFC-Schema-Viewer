@@ -19,16 +19,16 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/repos/ifc-schema-viewer-dark.svg"><img src="docs/images/repos/ifc-schema-viewer-light.svg" height="36" alt="IFC-Schema-Viewer"></picture>
 </p>
 
-IFC schemas as a graph you can navigate, in the browser. A static page without a build step:
+IFC schemas as a graph you can navigate, in the browser. Open it at
+**<https://marwiss.github.io/IFC-Schema-Viewer/>**; there is nothing to install. It shows:
 
 - **EXPRESS**: IFC2X3 TC1, IFC4 ADD2 TC1 and IFC4X3 ADD2, parsed from their `.exp` files in the browser.
 - **IFC5**: the IFCX schemas published on [ifcx.dev](https://ifcx.dev/) (`ifc@v5a`, `prop@v5a`, `ifc-mat@v1.0.0`,
   `usd@v1`, `nlsfb@v1`), read as JSON, with their components grouped per namespace.
 - **Comparison**: an EXPRESS entity beside IFC5, through the code of `bsi::ifc::class` and the components that have the
   names of its attributes.
-- **Structures**: 50 of IFC's structures (spatial structure, aggregation, types, groups, systems, zones, property and
-  quantity sets, materials, classification, geometry, placement, georeferencing, ports, openings, space boundaries,
-  processes, resources, costs, structural analysis, alignment …), each drawn from the schema of the chosen version.
+- **Structures**: 50 of IFC's structures, such as the spatial structure, property sets, materials, georeferencing and
+  alignment, each drawn from the schema of the chosen version.
 - **Property and quantity sets**: the Pset_ and Qto_ templates of each version with the entities they apply to and
   their properties, on every entity, as nodes in the graph, and in the comparison with IFC5.
 - **Versions**: an entity or type across IFC2X3, IFC4 and IFC4X3 (new, changed and removed attributes, a changed
@@ -37,15 +37,9 @@ IFC schemas as a graph you can navigate, in the browser. A static page without a
 
 You can also open your own `.exp` or `.ifcx` files; they are read in the browser and sent nowhere.
 
-## Running it
-
-The page must be served over http; it does not run from a file:
-
-```sh
-python -m http.server 8000 --bind 127.0.0.1
-```
-
-and open <http://127.0.0.1:8000/>. Any static web server, including GitHub Pages, will do.
+[Dataspatium](https://github.com/marwiss/Dataspatium), an app for building models in the browser, links from a class in a
+model to its page here (`#/IFC4/IfcWall`), and builds on this project's EXPRESS lexer and list of structures.
+[Dataregium](https://github.com/marwiss/Dataregium), its server, does not use the viewer.
 
 ## Using it
 
@@ -57,7 +51,8 @@ The graph fills the middle of the page, with the details of the selected node be
   and every subtype below, laid out with ELK), *Whole tree* (every entity) and *IFC5 comparison*.
 - **Relations** can be switched on and off: subtype, attribute, derive, inverse, select, underlying, value, uses (names
   that rules and derivations mention) and reverse (who refers to a name). Depth 2 brings in the neighbours' relations.
-- The address names the schema, the name and the view (`#/IFC4/IfcWall/tree`), so a view can be linked to.
+- The address names the schema, the name and the view (`#/IFC4/IfcWall/tree`), so a view can be linked to. Other pages
+  link here in this form, so it is kept.
 
 The notation borrows from EXPRESS-G (ISO 10303-11, annex D): entities are solid boxes and an abstract supertype is
 marked `(ABS)`; defined, SELECT and ENUMERATION types are dashed; simple types have a double border; SUBTYPE OF is a
@@ -70,7 +65,7 @@ attributes are dotted, marked (DER) and (INV).
 |---|---|
 | In the graph | entities, ABSTRACT, inheritance both ways, explicit attributes with their types, aggregates and bounds, OPTIONAL, INVERSE (with FOR), DERIVE (name and type), defined types, SELECT members, ENUMERATION values, redeclarations (`SELF\X.Y`) |
 | As text in the panel | WHERE and UNIQUE rules, DERIVE expressions, `SUPERTYPE OF` expressions, STRING widths and FIXED, functions and global rules, the EXPRESS source of every declaration |
-| Not at all | what rules mean (nothing is evaluated); property and quantity sets as graph nodes (they are not in the `.exp` files; their names, properties and links come from the documentation data); MVDs; EXPRESS that the IFC schemas do not use (USE and REFERENCE FROM, CONSTANT, PROCEDURE, SUBTYPE_CONSTRAINT, EXTENSIBLE and GENERIC types, ANDOR and AND), which the parser skips and counts |
+| Not at all | what rules mean (nothing is evaluated); MVDs; EXPRESS that the IFC schemas do not use (USE and REFERENCE FROM, CONSTANT, PROCEDURE, SUBTYPE_CONSTRAINT, EXTENSIBLE and GENERIC types, ANDOR and AND), which the parser skips and counts |
 
 ## IFC5 and the comparison
 
@@ -88,7 +83,7 @@ shows which components stand on the paths that carry a given class code.
 
 ## Structures
 
-The list starts with IFC's structures: patterns of classes and objectified relationships that together carry one kind
+The list in the page starts with IFC's structures: patterns of classes and objectified relationships that together carry one kind
 of information. Each is drawn from the schema of the chosen version, with ELK from the top down:
 
 - the classes of the structure, and the subtypes it asks for (the spatial structure shows the site, facility,
@@ -140,12 +135,26 @@ Text from the schema files is data. All of it reaches the page as text nodes or 
 never as markup. The page's Content Security Policy allows only its own scripts and styles and connections to the two
 hosts of the pinned files; links are made only to https addresses under the standards' known prefixes.
 
-## Tests
+## Running and changing it
+
+A static page without a build step. It must be served over http; it does not run from a file:
 
 ```sh
-node --test "tests/*.test.js"      # parser, model, IFCX, comparison, graph, links and the files themselves
+python -m http.server 8000 --bind 127.0.0.1     # then open http://127.0.0.1:8000/
+```
+
+Any static web server will do. The tests need Node and nothing else:
+
+```sh
+node --test "tests/*.test.js"           # parser, model, IFCX, comparison, graph, links, this page and the files themselves
 node --test "tests/network/*.test.js"   # fetches the pinned files and checks sums, counts and links
 ```
+
+A new version of a schema is a new address with its SHA-256 in `src/sources.js`, tried with the network tests. Faults and
+wishes go to the [issues](https://github.com/marwiss/IFC-Schema-Viewer/issues).
+
+`ifc.py` and `docker-compose.yml` are the repository's first version, from 2023, kept as they were: they put the
+inheritance tree of an `.exp` file into Neo4j.
 
 ## Third-party libraries
 
@@ -153,12 +162,6 @@ node --test "tests/network/*.test.js"   # fetches the pinned files and checks su
 [ELK](https://github.com/kieler/elkjs) (through cytoscape-elk) are kept unchanged in [vendor/](vendor/) with their
 licences; [vendor/README.md](vendor/README.md) lists versions, sources and SHA-256, and `tools/fetch_vendor.py` fetches
 them again from npm. The design tokens in `css/tokens.css` come from Dataspatium.
-
-## The 2023 prototype
-
-`ifc.py` and `docker-compose.yml` are the repository's first version, from when it was called Express2Neo4j: the
-inheritance tree of an `.exp` file put into Neo4j with a regular expression (`python ifc.py -f IFC.exp -g
-bolt://localhost:7687`, with `docker compose up -d` for the database). They are kept as they were.
 
 ## Licence
 
